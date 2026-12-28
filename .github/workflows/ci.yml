@@ -44,6 +44,23 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  web-angular:
+    name: Angular web (tests and build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web-angular
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web-angular/package-lock.json
+      - run: npm ci
+      - run: npx ng test --watch=false
+      - run: npm run build
+
   stack:
     name: Docker stack (images build, API healthy, login works)
     runs-on: ubuntu-latest
@@ -60,5 +77,11 @@ jobs:
             -H 'Content-Type: application/json' \
             -d '{"email":"amina.employee@example.com","password":"password"}' | tee login.json
           test "$(jq -r .user.role login.json)" = EMPLOYEE
+      - name: The API accepts the Angular development server
+        run: |
+          curl -sf -X POST localhost:8080/api/auth/login \
+            -H 'Origin: http://localhost:4200' \
+            -H 'Content-Type: application/json' \
+            -d '{"email":"karim.manager@example.com","password":"password"}' > /dev/null
       - if: failure()
         run: docker compose logs api

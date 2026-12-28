@@ -4,7 +4,7 @@ Expense claims with a two-level approval workflow: employees file claims,
 their manager approves them, the finance team gives a second approval above a
 threshold and pays. Every change of status is recorded in an audit trail.
 
-**Java 21 · Spring Boot 4.1 · Spring Security (JWT) · Spring Data JPA / Hibernate · PostgreSQL · Flyway · React 19 · TypeScript · TanStack Query · Tailwind CSS · Docker**
+**Java 21 · Spring Boot 4.1 · Spring Security (JWT) · Spring Data JPA / Hibernate · PostgreSQL · Flyway · React 19 · Angular 22 · TypeScript · TanStack Query · Tailwind CSS · Docker**
 
 [![CI](https://github.com/MedTahaBri2022/expenseflow/actions/workflows/ci.yml/badge.svg)](https://github.com/MedTahaBri2022/expenseflow/actions/workflows/ci.yml)
 
@@ -103,11 +103,24 @@ Front-end development with hot reload, against the API of the stack:
 cd web && npm install && npm run dev  # http://localhost:5180
 ```
 
+### Angular front end
+
+`web-angular/` is a second, smaller client for the same API, written with
+Angular (standalone components, signals, reactive forms, RxJS, an HTTP
+interceptor and a route guard). It covers sign-in, the filtered list and the
+actions on a claim. Creating claims and the finance report stay in the React app.
+
+```bash
+docker compose up -d
+cd web-angular && npm install && npm start  # http://localhost:4200
+```
+
 ## Tests
 
 ```bash
 cd api && mvn verify      # needs Docker for Testcontainers
 cd web && npm test
+cd web-angular && npx ng test --watch=false
 ```
 
 - **12 unit tests** of the workflow rules (`ClaimWorkflowTest`).
@@ -119,6 +132,8 @@ cd web && npm test
   (`%` and `_`), pagination, the finance report.
 - **11 front-end tests** (Vitest, Testing Library): the API client (token,
   problem documents, sign-out on 401) and the claim form.
+- **4 Angular tests**: route guard, allowed actions, the `409` message and an
+  expired token.
 - CI also builds the Docker images, starts the stack and logs in through nginx
   with a demo account.
 

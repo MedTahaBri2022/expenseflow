@@ -26,7 +26,7 @@ services:
       DATABASE_PASSWORD: ${DATABASE_PASSWORD:-expenseflow}
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
       DEMO_DATA: 'true'
-      CORS_ORIGINS: http://localhost:5180
+      CORS_ORIGINS: http://localhost:5180,http://localhost:4200
     ports:
       - '8080:8080'
     depends_on:
